@@ -14,13 +14,19 @@ struct SyntheticVoice {
     mutating func speech(_ seconds: Double, amplitude: Float = 0.3) {
         let count = Int(seconds * sampleRate)
         let start = samples.count
-        samples += (0..<count).map { amplitude * sin(Float(start + $0) * 2 * .pi * 110 / Float(sampleRate)) }
+        let step: Float = 2 * .pi * 110 / Float(sampleRate)
+        for i in 0..<count {
+            samples.append(amplitude * sin(Float(start + i) * step))
+        }
     }
 
     mutating func silence(_ seconds: Double, floor: Float = 0) {
         let count = Int(seconds * sampleRate)
         // A deterministic noise floor for room-tone recordings.
-        samples += (0..<count).map { floor * (($0 * 7919 % 2003) % 2 == 0 ? 1 : -1) }
+        for i in 0..<count {
+            let isEven = (i * 7919 % 2003) % 2 == 0
+            samples.append(isEven ? floor : -floor)
+        }
     }
 
     func frames(_ seconds: Double) -> Int64 { Int64((seconds * sampleRate).rounded()) }

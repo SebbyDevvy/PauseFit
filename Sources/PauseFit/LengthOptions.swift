@@ -42,8 +42,16 @@ public enum LengthOptions {
         }
 
         if shortest <= longest {
-            let multiplesOfFive = stride(from: ((shortest + 4) / 5) * 5, through: longest, by: 5)
-                .sorted { abs($0 - natural) == abs($1 - natural) ? $0 < $1 : abs($0 - natural) < abs($1 - natural) }
+            // Nearest the natural length first, and the shorter one on a tie.
+            // Spelled out because Swift 6.1 can't type-check it as one expression.
+            func isNearer(_ first: Int, _ second: Int) -> Bool {
+                let firstDistance = abs(first - natural)
+                let secondDistance = abs(second - natural)
+                if firstDistance == secondDistance { return first < second }
+                return firstDistance < secondDistance
+            }
+            let firstMultiple: Int = (shortest + 4) / 5 * 5
+            let multiplesOfFive = Array(stride(from: firstMultiple, through: longest, by: 5)).sorted(by: isNearer)
             if let below = multiplesOfFive.first(where: { $0 < natural && fits($0) }) {
                 chosen.append(below)
             } else if shortest < natural, fits(shortest) {
