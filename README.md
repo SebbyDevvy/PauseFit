@@ -45,7 +45,7 @@ swift run -c release pausefit ~/Desktop/talk.m4a --minutes 15
 ## In your app
 
 ```swift
-.package(url: "https://github.com/SebbyDevvy/PauseFit", from: "0.1.0")
+.package(url: "https://github.com/SebbyDevvy/PauseFit", from: "0.1.1")
 ```
 
 ```swift
